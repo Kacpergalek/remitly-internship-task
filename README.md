@@ -28,6 +28,37 @@ The solution is containerized and can be started with a single command.
 
 **Execution:**
 To start the service on a specific port (e.g., 8080), run:
+
 ```bash
 chmod +x run.sh
 ./run.sh 8080
+```
+The service will be available at `http://localhost:8080`.
+
+## 📍 API Endpoints
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/stocks` | Get current bank stock levels. |
+| `POST` | `/stocks` | Initialize/Reset bank stocks (Body: `{"stocks": [{"name": "AAPL", "quantity": 100}]}`). |
+| `GET` | `/wallets/:id` | View specific wallet content. |
+| `GET` | `/wallets/:id/stocks/:name` | Get quantity of a specific stock in a wallet. |
+| `POST` | `/wallets/:id/stocks/:name` | Buy or Sell stock (Body: `{"type": "buy"}` or `{"type": "sell"}`). |
+| `GET` | `/log` | View transaction history (Audit Log). |
+| `POST` | `/chaos` | **Kill the current instance** to test High Availability. |
+
+## 🧪 Testing Resiliency (Chaos Mode)
+
+This project is designed to handle instance failures:
+1. Send a few requests to `/stocks` to see the load balancer in action (check logs).
+2. Call `POST http://localhost:8080/chaos`. One of the application replicas will crash.
+3. Immediately send another request to `/stocks`. 
+4. **Result:** Thanks to Nginx's `proxy_next_upstream` and Docker's replication, the system remains fully operational, and the second instance takes over the traffic seamlessly.
+
+## 📁 Project Structure
+
+* `src/app.ts` - Server entry point & Fastify initialization.
+* `src/routes.ts` - API endpoint definitions & business logic.
+* `src/storage.ts` - Redis integration & atomic operations.
+* `nginx.conf` - Load balancer configuration.
+* `docker-compose.yml` - Infrastructure orchestration.

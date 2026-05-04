@@ -8,7 +8,7 @@ export const storage = {
     const data = await redis.hgetall('bank:stocks');
     return Object.entries(data).map(([name, quantity]) => ({
       name,
-      quantity: parseInt(quantity as string) // Rzutowanie na string
+      quantity: parseInt(quantity as string) 
     }));
   },
 
@@ -23,7 +23,7 @@ export const storage = {
     const data = await redis.hgetall(`wallet:${walletId}`);
     return Object.entries(data).map(([name, quantity]) => ({
       name,
-      quantity: parseInt(quantity as string) // Rzutowanie na string
+      quantity: parseInt(quantity as string) 
     }));
   },
 
@@ -44,6 +44,6 @@ export const storage = {
 
   async getLogs(): Promise<AuditLogEntry[]> {
     const logs = await redis.lrange('audit_log', 0, -1);
-    return logs.map((l: string) => JSON.parse(l)); // Dodano typ (l: string)
+    return logs.map((l: string) => JSON.parse(l)); 
   }
 };
